@@ -2,7 +2,9 @@
 
 Cette page décrit les différentes étapes et configuration pour le déploiement des backends en mode serverless sur AWS API Gateway et AWS Lambda
 
+
 ## Déploiement avec SAM
+
 
 ### Pipeline GitHub Actions
 
@@ -25,13 +27,20 @@ Pour que le déploiement via SAM fonctionne, des paramètres sont définis dans 
 | AWS_ACCESS_KEY_ID | L'identifiant de l'accès AWS (défini dans [IAM](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-3#/home) ) |
 | AWS_SECRET_ACCESS_KEY | La clé de l'accès AWS (défini dans [IAM](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-3#/home) ) |
 
+
+
 ### CloudFormation - Déploiement avec SAM
 
 Une fois exécutée, le déploiement créé et met à jour une pipeline CloudFormation : 
 
-![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/bdc3a089-893b-4bae-9745-759c70cc4873)
+![Pipeline CloudFormation](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/059f8006-46f3-4114-81bf-be7d9fa9e2ba)
 
+Cette pipeline construit 
 
+- une API Gateway 
+- une fonction Lambda pour chaque microservice.
+
+![Composants déployés](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/1b3ab8be-5516-48f3-b72f-fad9d87802bf)
 
 
 
