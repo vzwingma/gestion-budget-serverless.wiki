@@ -50,6 +50,17 @@ Pour chaque fonction Lambda, l'API Gateway est positionnée en frontal pour conf
 
 ## Configuration de l'API Gateway
 
+### Déploiement de l'API Gateway
+
 Une fois déployée, l'API Gateway est privée et ne permet pas d'être sollicitée depuis l'extérieur.
 Il faut compléter la configuration de l'API Gateway pour exposer les endpoints
 
+Pour cela, aller dans la console `API Gateway / Ressources` et dans le menu `Actions`, cliquer sur `Déployer l'API`
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/fe8f2558-22fc-4828-8a41-503e7a724041)
+
+Les API sont maintenant exposées via l'URL définie dans l'étape associée.
+
+### Configuration du plan d'utilisation et des clés d'API
+
+TODO
