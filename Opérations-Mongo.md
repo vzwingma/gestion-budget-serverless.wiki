@@ -1,5 +1,7 @@
 # Opérations Mongo
 
+Les opérations de dump & restore sont réalisées avec docker et l'image `mongo` officielles
+
 ## Dump 
 
 L'opération de dump Mongo est réalisée de la manière suivante : 
