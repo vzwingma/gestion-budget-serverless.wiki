@@ -63,4 +63,18 @@ Les API sont maintenant exposées via l'URL définie dans l'étape associée.
 
 ### Configuration du plan d'utilisation et des clés d'API
 
-TODO
+**Plan d'utilisation**
+
+Dans la configuration, le plan d'utilisation permet de définir les limites d'utilisation, et les clés d'API associées
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/97390c5e-6518-48f6-9002-1897fd1b3f1a)
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/4e3d8bdc-e6b8-445d-adb4-f104077d1333)
+
+**Configuration de l'API Key**
+
+Pour chacune des ressources, il est nécessaire de configurer la Clé API obligatoire
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/2cf160e0-3ec2-463b-b6f3-009a90c9fc96)
+
+Ensuite, redéployer les ressources.
