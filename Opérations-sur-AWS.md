@@ -42,6 +42,14 @@ Cette pipeline construit
 
 ![Composants déployés](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/1b3ab8be-5516-48f3-b72f-fad9d87802bf)
 
+Pour chaque fonction Lambda, l'API Gateway est positionnée en frontal pour configurer et sécuriser les sollicitations aux Lambda
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/53935c5f-0539-4e38-8a4a-dcd2fdddb025)
+
 
 
 ## Configuration de l'API Gateway
+
+Une fois déployée, l'API Gateway est privée et ne permet pas d'être sollicitée depuis l'extérieur.
+Il faut compléter la configuration de l'API Gateway pour exposer les endpoints
+
