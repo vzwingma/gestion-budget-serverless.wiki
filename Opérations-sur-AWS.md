@@ -28,7 +28,9 @@ Pour que le déploiement via SAM fonctionne, des paramètres sont définis dans 
 | AWS_SECRET_ACCESS_KEY | La clé de l'accès AWS (défini dans [IAM](https://us-east-1.console.aws.amazon.com/iamv2/home?region=eu-west-3#/home) ) |
 | DATABASE_NAME | Nom de la base de données |
 | DATABASE_URL | URL de la base de données |
-
+| APP_CONFIG_URL_IHM | URL de la partie IHM |
+| APP_CONFIG_URL_PARAMS | URL du µS Parametrages |
+| APP_CONFIG_URL_COMPTES | URL du µS Comptes |
 
 _Remarque_ : pour que la transformation SED fonctionne correctement, la variable `DATABASE_URL` doit être structurée de la façon suivante : `mongodb\+srv:\/\/<login>:<mot_de_passe>@<url_du_cluster_atlas>.mongodb.net\/?retryWrites=true\&w=majority`
 
