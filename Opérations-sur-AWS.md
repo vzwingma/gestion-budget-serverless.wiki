@@ -1,12 +1,10 @@
-# Opérations sur AWS
-
 Cette page décrit les différentes étapes et configuration pour le déploiement des backends en mode serverless sur AWS API Gateway et AWS Lambda
 
 
-## Déploiement avec SAM
+# Déploiement avec SAM
 
 
-### Pipeline GitHub Actions
+## Pipeline GitHub Actions
 
 Le déploiement des microservices est réalisé directement dans [GitHub Actions](https://github.com/vzwingma/gestion-budget-serverless/actions) du projet
 
@@ -36,7 +34,7 @@ _Remarque_ : pour que la transformation SED fonctionne correctement, la variable
 
 
 
-### CloudFormation - Déploiement avec SAM
+## CloudFormation - Déploiement avec SAM
 
 Une fois exécutée, le déploiement créé et met à jour une pipeline CloudFormation : 
 
@@ -55,9 +53,9 @@ Pour chaque fonction Lambda, l'API Gateway est positionnée en frontal pour conf
 
 
 
-## Configuration de l'API Gateway
+# Configuration de l'API Gateway
 
-### Déploiement de l'API Gateway
+## Déploiement de l'API Gateway
 
 Une fois déployée, l'API Gateway est privée et ne permet pas d'être sollicitée depuis l'extérieur.
 Il faut compléter la configuration de l'API Gateway pour exposer les endpoints
@@ -85,3 +83,29 @@ Pour chacune des ressources, il est nécessaire de configurer la Clé API obliga
 ![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/2cf160e0-3ec2-463b-b6f3-009a90c9fc96)
 
 Ensuite, redéployer les ressources.
+
+# Gestion des rôles
+
+## APIGateway - Rôle pour utiliser Cloudwatch
+
+- Sur IAM
+   - créer un nouveau rôle pour API GAteway
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/016454c8-a507-42ed-84da-7d1af9b5c96b)
+
+   - Vérifier les droits pour créer des logs sur CloudWatch
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/3201a941-e105-4445-94bf-bb5f290610d2)
+
+   - Finaliser la création du rôle sur IAM
+   - Copier l'ARN du service 
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/2c17e1bf-b314-469e-ac8b-f582d622e65b)
+
+
+- Dans le service API Gateway
+
+   - Aller dans Paramètres et ajouter l'ARN du rôle
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/31cd4b54-adea-43e7-a413-90db9b81d403)
+
