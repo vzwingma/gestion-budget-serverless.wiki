@@ -62,7 +62,7 @@ Pour chaque fonction Lambda, l'API Gateway est positionnée en frontal pour conf
 
 
 
-# Configuration de l'API Gateway
+# API Gateway
 
 ## Déploiement de l'API Gateway
 
@@ -92,6 +92,37 @@ Pour chacune des ressources, il est nécessaire de configurer la Clé API obliga
 ![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/2cf160e0-3ec2-463b-b6f3-009a90c9fc96)
 
 Ensuite, redéployer les ressources.
+
+
+# Virtual Private Cloud
+
+## Création d'un VPC complet
+
+- Sur VPC
+
+   - Créer un VPC complet avec 
+      - 2 zones de disponibilité
+      - 2 sous réseaux public
+      - 2 sous réseaux privés
+      - 1 passerelle NAT
+      - 0 point de terminaison VPC
+
+Cela donne la structure suivante : 
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/d6635a2c-7d0e-4d98-abf1-4330d445255a)
+
+- Sur la passerelle NAT
+
+   - Relever l'IP publique de sortie, sur la passerelle NAT - c'est cette IP qui est utilisée par les lambdas pour sortir vers Internet et notamment la BDD Atlas.
+   - Cette IP doit être configurée pour être un point d'entrée de la base de données correspondante, dans Atlas
+
+
+# Lambda
+
+## Configuration dans un VPC
+
+Afin de limiter les accès réseaux autour des Lambda, et notamment l'interface entre les lambdas et la base de données Atlas; les Lambdas sont intégrés dans un VPC
+
 
 # Gestion des rôles
 
