@@ -123,6 +123,17 @@ Cela donne la structure suivante :
 
 Afin de limiter les accès réseaux autour des Lambda, et notamment l'interface entre les lambdas et la base de données Atlas; les Lambdas sont intégrés dans un VPC
 
+- Sur Lambda / Configuration / Autorisation
+
+   - Ajouter le rôle `AWSLambdaVPCAccessExecutionRole` (cf. ci dessous)
+
+- Sur Lambda / Configuration / VPC
+
+   - Sélectionner le VPC créé, les 2 sous-réseaux privés et le sécurity group par défaut
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/435a3e22-e90d-444b-a192-eb5528d0e954)
+
+   - Réaliser cette opération pour toutes les lambdas
 
 # Gestion des rôles
 
