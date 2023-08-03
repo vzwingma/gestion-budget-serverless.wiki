@@ -118,3 +118,18 @@ Ensuite, redéployer les ressources.
 
 ![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/31cd4b54-adea-43e7-a413-90db9b81d403)
 
+## Lambda - Rôle pour associer à un VPC
+
+- Dans le service Lambda
+
+   - Aller dans Paramètres / Autorisations, et suivre le nom du rôle associé, dans IAM
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/2c31a82c-25fc-4020-b8f4-85ac293ff9ef)
+
+- Dans IAM
+
+   - Ajouter l'autorisation `AWSLambdaVPCAccessExecutionRole-xxx` au rôle
+
+![image](https://github.com/vzwingma/gestion-budget-serverless/assets/10505762/fe738f64-7cae-4306-979e-53740a5215cc)
+
+   - Réaliser cette opération pour toutes les lambdas
