@@ -1,5 +1,3 @@
-# Opérations Mongo
-
 Les opérations de dump & restore sont réalisées avec docker et l'image `mongo` officielles
 
 ## Dump 
@@ -19,3 +17,42 @@ L'opération de restore Mongo est réalisée via l'image Docker de la manière s
 
 **Remarque** : l'URL MongoRestore est écrite sur l'onglet [CommandLineTools](https://cloud.mongodb.com/v2/5c487010c56c98d991ff95b0#clusters/commandLineTools/ClusterBudget)
 
+## Liste des libellés des opérations
+
+La pipeline suivante présente une agrégation des libellés de toutes les opérations d'un compte
+
+```js
+[
+    {
+        '$match': {
+            'idCompteBancaire': 'lclV'
+        }
+    }, {
+        '$project': {
+            'libellesOperations': '$listeOperations.libelle'
+        }
+    }, {
+        '$unwind': {
+            'path': '$libellesOperations', 
+            'includeArrayIndex': 'string', 
+            'preserveNullAndEmptyArrays': false
+        }
+    }, {
+        '$group': {
+            '_id': 'null', 
+            'data': {
+                '$push': '$libellesOperations'
+            }
+        }
+    }, {
+        '$project': {
+            'liste': {
+                '$sortArray': {
+                    'input': '$data', 
+                    'sortBy': 1
+                }
+            }
+        }
+    }
+]
+```
