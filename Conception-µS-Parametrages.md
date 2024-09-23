@@ -12,16 +12,58 @@
 
 ![Diagramme C3](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C3_ms_params/C3_microservice_params.png)
 
-## API
+## API Classe `ParametragesResource`
 
-## Documentation for the ParametragesResource Class
+La classe `ParametragesResource` est un contrôleur REST qui gère les opérations liées aux paramètres de l'application, notamment les catégories d'opérations. Elle agit comme un adaptateur pour le port `IParametrageAppProvider`, fournissant des points d'entrée pour les opérations de gestion des paramètres.
 
-The `ParametragesResource` class is a REST controller that provides endpoints for managing operation categories. Here's a brief overview of the methods in this class:
+## Points d'entrée
 
-- `getCategories()`: This method retrieves the list of operation categories.
+### `getCategories`
 
-- `getCategorieById(String idCategorie)`: This method retrieves the operation category for a specific category ID.
+- **Description**: Retourne la liste des catégories d'opérations.
+- **Méthode HTTP**: `GET`
+- **Chemin**: `/parametrages/categories`
+- **Rôles autorisés**: `PermitAll`
+- **Réponses**:
+  - `200`: Opération réussie, retourne la liste des catégories.
+  - `401`: Utilisateur non authentifié.
+  - `403`: Opération non autorisée.
+  - `404`: Données introuvables.
 
-The class also includes `preMatchingFilter(ContainerRequestContext requestContext)` and `postMatchingFilter(ContainerResponseContext responseContext)` methods, which are used for request and response filtering.
+### `getCategorieById`
 
-Each method is annotated with JAX-RS and MicroProfile OpenAPI annotations to define the HTTP method, path, security roles, and API documentation.
+- **Description**: Retourne la catégorie d'opérations correspondant à l'identifiant fourni.
+- **Méthode HTTP**: `GET`
+- **Chemin**: `/parametrages/categories/{idCategorie}`
+- **Rôles autorisés**: `PermitAll`
+- **Paramètres**:
+  - `idCategorie`: Identifiant de la catégorie.
+- **Réponses**:
+  - `200`: Opération réussie, retourne la catégorie.
+  - `401`: Utilisateur non authentifié.
+  - `403`: Opération non autorisée.
+  - `404`: Données introuvables.
+
+## Filtres
+
+### `preMatchingFilter`
+
+- **Description**: Filtre les requêtes entrantes avant le matching des routes pour appliquer des règles de sécurité.
+- **Annotation**: `@ServerRequestFilter(preMatching = true)`
+
+### `postMatchingFilter`
+
+- **Description**: Filtre les réponses sortantes après le matching des routes pour appliquer des règles de sécurité.
+- **Annotation**: `@ServerResponseFilter`
+
+## Injections
+
+- **`IParametrageAppProvider paramsServices`**: Fournisseur de services pour les opérations sur les paramètres de l'application.
+
+## Traces de Business
+
+La classe utilise `BusinessTraceContext` pour tracer les opérations et les utilisateurs associés aux requêtes.
+
+## Journalisation
+
+Utilise `Logger` pour journaliser les opérations et les erreurs.
