@@ -12,16 +12,50 @@
 
 ![Diagramme C3](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C3_ms_comptes/C3_microservice_comptes.png)
 
-## API
+## API `ComptesResource`
 
-### Documentation for the ComptesResource Class
+La classe `ComptesResource` est un contrôleur REST qui gère les opérations liées aux comptes bancaires des utilisateurs. Elle agit comme un adaptateur pour le port `IComptesAppProvider`, fournissant des points d'entrée pour les opérations de récupération des comptes.
 
-The `ComptesResource` class is a REST controller that provides endpoints for managing bank accounts. Here's a brief overview of the methods in this class:
+## Points d'entrée
 
-- `getComptesUtilisateur()`: This method retrieves the list of bank accounts for a specific user.
+### `getComptesUtilisateur`
 
-- `getCompteUtilisateur(String idCompte)`: This method retrieves the bank account for a specific account ID.
+- **Description**: Retourne la liste des comptes bancaires de l'utilisateur authentifié.
+- **Méthode HTTP**: `GET`
+- **Chemin**: `/comptes`
+- **Rôles autorisés**: `COMPTES_ROLE`
+- **Réponses**:
+  - `200`: Opération réussie, retourne la liste des comptes.
+  - `401`: L'utilisateur doit être authentifié.
+  - `403`: L'opération n'est pas autorisée.
+  - `404`: Session introuvable.
 
-The class also includes `preMatchingFilter(ContainerRequestContext requestContext)` and `postMatchingFilter(ContainerResponseContext responseContext)` methods, which are used for request and response filtering.
+### `getCompteUtilisateur`
 
-Each method is annotated with JAX-RS and MicroProfile OpenAPI annotations to define the HTTP method, path, security roles, and API documentation.
+- **Description**: Retourne les détails d'un compte bancaire spécifique de l'utilisateur authentifié.
+- **Méthode HTTP**: `GET`
+- **Chemin**: `/comptes/{idCompte}`
+- **Rôles autorisés**: `COMPTES_ROLE`
+- **Paramètres**:
+  - `idCompte`: Identifiant du compte bancaire.
+- **Réponses**:
+  - `200`: Opération réussie, retourne les détails du compte.
+  - `401`: L'utilisateur doit être authentifié.
+  - `403`: L'opération n'est pas autorisée.
+  - `404`: Données introuvables.
+
+## Filtres
+
+### `preMatchingFilter`
+
+- **Description**: Filtre les requêtes entrantes avant le matching des routes pour appliquer des règles de sécurité.
+- **Annotation**: `@ServerRequestFilter(preMatching = true)`
+
+### `postMatchingFilter`
+
+- **Description**: Filtre les réponses sortantes après le matching des routes pour appliquer des règles de sécurité.
+- **Annotation**: `@ServerResponseFilter`
+
+## Injections
+
+- **`IComptesAppProvider services`**: Fournisseur de services pour les opérations sur les comptes bancaires.
