@@ -1,8 +1,7 @@
 Cette page décrit les différentes étapes et configuration pour le déploiement des backends en mode serverless sur AWS API Gateway et AWS Lambda
 
 
-# Déploiement avec SAM
-
+# Déploiement avec SAM et Github Actions
 
 ## Pipeline GitHub Actions
 
