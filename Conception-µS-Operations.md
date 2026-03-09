@@ -19,186 +19,200 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 
 ## Points d'entrée
 
-### `getBudget`
+### `getBudgetUtilisateur`
 
-- **Description**: Retourne le budget mensuel d'un utilisateur pour un compte spécifique.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/budgets`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idCompte`: Identifiant du compte.
-  - `mois`: Mois du budget.
-  - `annee`: Année du budget.
-- **Réponses**:
-  - `200`: Opération réussie, retourne le budget mensuel.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Recherche d'un budget mensuel pour un compte d'un utilisateur.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/query`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** (query) :
+  - `idCompte` : Identifiant du compte.
+  - `mois` : Mois du budget.
+  - `annee` : Année du budget.
+- **Réponses** :
+  - `200` : Opération réussie – retourne le budget mensuel (`BudgetMensuel`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
 
-### `getBudgetSolde`
+### `getBudgetSoldes`
 
-- **Description**: Retourne le solde d'un budget mensuel pour un compte d'un utilisateur.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/budgets/soldes`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idCompte`: Identifiant du compte.
-  - `mois`: Mois du budget.
-  - `annee`: Année du budget.
-- **Réponses**:
-  - `200`: Opération réussie, retourne le solde du budget.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Recherche d'un solde d'un budget mensuel pour un compte d'un utilisateur.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/soldes`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** (query) :
+  - `idCompte` : Identifiant du compte.
+  - `mois` : Mois du budget (optionnel).
+  - `annee` : Année du budget (optionnel).
+- **Réponses** :
+  - `200` : Opération réussie – retourne les soldes du budget (`ProjectionBudgetSoldes`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
 
-### `getBudget`
+### `getiIntervalleBudgets`
 
-- **Description**: Charge un budget spécifique par son identifiant.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/budgets/{idBudget}`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-- **Réponses**:
-  - `200`: Budget chargé.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Recherche l'intervalle des budgets disponibles pour un compte.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/intervalles`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** (query) :
+  - `idCompte` : Identifiant du compte.
+- **Réponses** :
+  - `200` : Opération réussie – retourne l'intervalle de dates (`Instant[]`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+
+### `getBudgetsUtilisateur`
+
+- **Description** : Charge un budget spécifique par son identifiant.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/{idBudget}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+- **Réponses** :
+  - `200` : Budget chargé (`BudgetMensuel`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
 
 ### `reinitializeBudget`
 
-- **Description**: Réinitialise un budget spécifique par son identifiant.
-- **Méthode HTTP**: `DELETE`
-- **Chemin**: `/budgets/{idBudget}`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-- **Réponses**:
-  - `200`: Budget réinitialisé.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `405`: Compte clos, impossible de réinitialiser le budget.
+- **Description** : Réinitialise un budget spécifique par son identifiant.
+- **Méthode HTTP** : `DELETE`
+- **Chemin** : `/budgets/v2/{idBudget}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+- **Réponses** :
+  - `200` : Budget réinitialisé.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `405` : Compte clos – impossible de réinitialiser le budget.
 
 ### `isBudgetActif`
 
-- **Description**: Retourne l'état d'un budget mensuel (ouvert ou clôturé).
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/budgets/{idBudget}/etat`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `actif`: État du budget.
-- **Réponses**:
-  - `200`: Budget actif.
-  - `423`: Budget inactif.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Retourne l'état d'un budget mensuel (ouvert ou clôturé).
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/{idBudget}/etat`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+  - `actif` (query) : État attendu du budget.
+- **Réponses** :
+  - `200` : Budget actif.
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `423` : Budget clôturé (inactif).
 
 ### `setBudgetActif`
 
-- **Description**: Met à jour l'état d'un budget mensuel (ouvert ou clôturé).
-- **Méthode HTTP**: `POST`
-- **Chemin**: `/budgets/{idBudget}/etat`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `actif`: État du budget.
-- **Réponses**:
-  - `200`: Opération réussie.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `500`: Opération en échec.
+- **Description** : Met à jour l'état d'un budget mensuel (ouverture ou clôture).
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/{idBudget}/etat`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+  - `actif` (query) : Nouvel état du budget.
+- **Réponses** :
+  - `200` : Opération réussie.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `500` : Opération en échec.
 
 ### `createOperation`
 
-- **Description**: Crée une nouvelle opération dans un budget.
-- **Méthode HTTP**: `POST`
-- **Chemin**: `/budgets/{idBudget}/operations`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `operation`: Détails de l'opération.
-- **Réponses**:
-  - `200`: Opération mise à jour.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `423`: Compte clos.
-
-### `createOperationIntercomptes`
-
-- **Description**: Crée une nouvelle opération intercomptes.
-- **Méthode HTTP**: `POST`
-- **Chemin**: `/budgets/{idBudget}/operations/intercomptes`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `idCompte`: Identifiant du compte.
-  - `operation`: Détails de l'opération.
-- **Réponses**:
-  - `200`: Opération mise à jour.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `423`: Compte clos.
+- **Description** : Crée une nouvelle opération dans un budget.
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/{idBudget}/operations`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+  - Corps de la requête : `LigneOperation` (JSON).
+- **Réponses** :
+  - `200` : Opération créée – retourne le budget mis à jour.
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `423` : Budget clôturé.
 
 ### `updateOperation`
 
-- **Description**: Met à jour une opération existante dans un budget.
-- **Méthode HTTP**: `POST`
-- **Chemin**: `/budgets/{idBudget}/operations/{idOperation}`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `idOperation`: Identifiant de l'opération.
-  - `operation`: Détails de l'opération.
-- **Réponses**:
-  - `200`: Opération mise à jour.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `423`: Compte clos.
+- **Description** : Met à jour une opération existante dans un budget.
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+  - `idOperation` : Identifiant de l'opération.
+  - Corps de la requête : `LigneOperation` (JSON).
+- **Réponses** :
+  - `200` : Opération mise à jour – retourne le budget mis à jour.
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `423` : Budget clôturé.
 
 ### `deleteOperation`
 
-- **Description**: Supprime une opération existante dans un budget.
-- **Méthode HTTP**: `DELETE`
-- **Chemin**: `/budgets/{idBudget}/operations/{idOperation}`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idBudget`: Identifiant du budget.
-  - `idOperation`: Identifiant de l'opération.
-- **Réponses**:
-  - `200`: Opération supprimée.
-  - `204`: Opération supprimée.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `405`: Compte clos.
+- **Description** : Supprime une opération existante dans un budget.
+- **Méthode HTTP** : `DELETE`
+- **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+  - `idOperation` : Identifiant de l'opération.
+- **Réponses** :
+  - `200` : Opération supprimée – retourne le budget mis à jour.
+  - `204` : Opération supprimée (budget vide).
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `405` : Compte clos.
+
+### `createOperationIntercomptes`
+
+- **Description** : Crée une opération de virement interne vers un autre compte.
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/{idBudget}/operations/versCompte/{idCompte}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget source.
+  - `idCompte` : Identifiant du compte destination.
+  - Corps de la requête : `LigneOperation` (JSON).
+- **Réponses** :
+  - `200` : Opération créée – retourne le budget mis à jour.
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `423` : Budget clôturé.
 
 ### `libellesOperationsCompte`
 
-- **Description**: Retourne la liste des libellés des opérations pour un compte spécifique.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/budgets/{idCompte}/operations/libelles`
-- **Rôles autorisés**: `OPERATIONS_ROLE`
-- **Paramètres**:
-  - `idCompte`: Identifiant du compte.
-- **Réponses**:
-  - `200`: Liste des opérations.
-  - `400`: Paramètres incorrects.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
-  - `423`: Compte clos.
+- **Description** : Retourne la liste des libellés des opérations pour un compte spécifique.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/budgets/v2/compte/{idCompte}/operations/libelles`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idCompte` : Identifiant du compte.
+- **Réponses** :
+  - `200` : Liste des libellés (`LibelleCategorieOperation`).
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `423` : Compte clos.
 
 ## Filtres
 

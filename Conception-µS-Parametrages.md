@@ -20,29 +20,29 @@ La classe `ParametragesResource` est un contrôleur REST qui gère les opératio
 
 ### `getCategories`
 
-- **Description**: Retourne la liste des catégories d'opérations.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/parametrages/categories`
-- **Rôles autorisés**: `PermitAll`
-- **Réponses**:
-  - `200`: Opération réussie, retourne la liste des catégories.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Retourne la liste des catégories d'opérations.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/parametres/v2/categories`
+- **Rôles autorisés** : `PermitAll` (accès public)
+- **Réponses** :
+  - `200` : Opération réussie – retourne la liste des catégories (`List<CategorieOperations>`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
 
 ### `getCategorieById`
 
-- **Description**: Retourne la catégorie d'opérations correspondant à l'identifiant fourni.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/parametrages/categories/{idCategorie}`
-- **Rôles autorisés**: `PermitAll`
-- **Paramètres**:
-  - `idCategorie`: Identifiant de la catégorie.
-- **Réponses**:
-  - `200`: Opération réussie, retourne la catégorie.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Données introuvables.
+- **Description** : Retourne la catégorie d'opérations correspondant à l'identifiant fourni.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/parametres/v2/categories/{idCategorie}`
+- **Rôles autorisés** : `PermitAll` (accès public)
+- **Paramètres** :
+  - `idCategorie` : Identifiant de la catégorie.
+- **Réponses** :
+  - `200` : Opération réussie – retourne la catégorie (`AbstractCategorieOperations`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
 
 ## Filtres
 

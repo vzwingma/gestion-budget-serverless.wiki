@@ -20,29 +20,29 @@ La classe `ComptesResource` est un contrôleur REST qui gère les opérations li
 
 ### `getComptesUtilisateur`
 
-- **Description**: Retourne la liste des comptes bancaires de l'utilisateur authentifié.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/comptes`
-- **Rôles autorisés**: `COMPTES_ROLE`
-- **Réponses**:
-  - `200`: Opération réussie, retourne la liste des comptes.
-  - `401`: L'utilisateur doit être authentifié.
-  - `403`: L'opération n'est pas autorisée.
-  - `404`: Session introuvable.
+- **Description** : Retourne la liste des comptes bancaires de l'utilisateur authentifié.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/comptes/v2/tous`
+- **Rôles autorisés** : `USER_COMPTES`
+- **Réponses** :
+  - `200` : Opération réussie – retourne la liste des comptes.
+  - `401` : L'utilisateur doit être authentifié.
+  - `403` : L'opération n'est pas autorisée.
+  - `404` : Session introuvable.
 
 ### `getCompteUtilisateur`
 
-- **Description**: Retourne les détails d'un compte bancaire spécifique de l'utilisateur authentifié.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/comptes/{idCompte}`
-- **Rôles autorisés**: `COMPTES_ROLE`
-- **Paramètres**:
-  - `idCompte`: Identifiant du compte bancaire.
-- **Réponses**:
-  - `200`: Opération réussie, retourne les détails du compte.
-  - `401`: L'utilisateur doit être authentifié.
-  - `403`: L'opération n'est pas autorisée.
-  - `404`: Données introuvables.
+- **Description** : Retourne les détails d'un compte bancaire spécifique de l'utilisateur authentifié.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/comptes/v2/{idCompte}`
+- **Rôles autorisés** : `USER_COMPTES`
+- **Paramètres** :
+  - `idCompte` : Identifiant du compte bancaire.
+- **Réponses** :
+  - `200` : Opération réussie – retourne les détails du compte.
+  - `401` : L'utilisateur doit être authentifié.
+  - `403` : L'opération n'est pas autorisée.
+  - `404` : Données introuvables.
 
 ## Filtres
 

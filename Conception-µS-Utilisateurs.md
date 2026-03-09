@@ -20,27 +20,27 @@ La classe `UtilisateursResource` est un contrôleur REST qui gère les opératio
 
 ### `getLastAccessDateUtilisateur`
 
-- **Description**: Retourne la date de dernier accès d'un utilisateur authentifié.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/utilisateurs/access-date`
-- **Rôles autorisés**: `UTILISATEURS_ROLE`
-- **Réponses**:
-  - `200`: Opération réussie, retourne la date de dernier accès.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Session introuvable.
+- **Description** : Fournit la date de dernier accès d'un utilisateur authentifié.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/utilisateurs/v2/lastaccessdate`
+- **Rôles autorisés** : `USER_UTILISATEURS`
+- **Réponses** :
+  - `200` : Opération réussie – retourne la date de dernier accès.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Session introuvable.
 
 ### `getPreferencesUtilisateur`
 
-- **Description**: Retourne les préférences d'affichage d'un utilisateur authentifié.
-- **Méthode HTTP**: `GET`
-- **Chemin**: `/utilisateurs/prefs`
-- **Rôles autorisés**: `UTILISATEURS_ROLE`
-- **Réponses**:
-  - `200`: Opération réussie, retourne les préférences de l'utilisateur.
-  - `401`: Utilisateur non authentifié.
-  - `403`: Opération non autorisée.
-  - `404`: Session introuvable.
+- **Description** : Fournit les préférences d'affichage d'un utilisateur authentifié.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/utilisateurs/v2/preferences`
+- **Rôles autorisés** : `USER_UTILISATEURS`
+- **Réponses** :
+  - `200` : Opération réussie – retourne les préférences de l'utilisateur (`UtilisateurPrefsAPIObject`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Session introuvable.
 
 ## Filtres
 
