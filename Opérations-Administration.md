@@ -80,3 +80,43 @@ où
 ```
 
 - Utiliser l'API d'administration pour founir la liste des opérations à modifier pour le compte
+
+# API Classe `AdminBudgetResource`
+
+La classe `AdminBudgetResource` est un contrôleur REST d'administration qui expose des opérations de maintenance sur les budgets. Elle agit comme un adaptateur pour le port `IBudgetAdminAppProvider`.
+
+**Chemin de base** : `/budgets/v2/admin`
+
+## Points d'entrée
+
+### `consolidateLibellesOperations`
+
+- **Description** : Met à jour en masse les libellés des opérations d'un compte (remplacement avant/après).
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Corps de la requête** : Liste de `LibelleAvantApres` (JSON) – chaque entrée contient `avant` et `apres`
+- **Réponses** :
+  - `200` : Opération réussie – retourne le flux des libellés mis à jour (`Multi<String>`)
+  - `401` : Utilisateur non authentifié
+  - `403` : Opération non autorisée
+  - `404` : Données introuvables
+  - `500` : Opération en échec
+- **Comportement** : Si la liste fournie est nulle ou vide, retourne un flux vide sans erreur.
+
+## Injections
+
+- **`IBudgetAdminAppProvider budgetAdminService`** : Fournisseur de services d'administration des budgets.
+
+## Exemple d'utilisation
+
+Fournir le JSON `LibelleAvantApres` dans le corps de la requête :
+
+```json
+[
+    { "avant": "*** Alignement ***", "apres": "Alignement" },
+    { "avant": "13 eme mois",         "apres": "13ème mois" }
+]
+```
+
+Voir aussi la [pipeline MongoDB](Opérations-Mongo#liste-des-libellés-des-opérations) pour récupérer la liste des libellés existants avant de construire ce payload.
