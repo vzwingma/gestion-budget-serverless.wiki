@@ -1,5 +1,7 @@
 # Diagrammes C4
 
+> Diagrammes C4 partagés (source centralisée dans `gestion-budget-ihm.wiki/schemas`).
+
 ## C1 - Contexte
 
 ![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
@@ -39,12 +41,10 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 
 - **Description** : Recherche d'un solde d'un budget mensuel pour un compte d'un utilisateur.
 - **Méthode HTTP** : `GET`
-- **Chemin** : `/budgets/v2/soldes`
+- **Chemin** : `/budgets/v2/{idBudget}/soldes`
 - **Rôles autorisés** : `USER_OPERATIONS`
-- **Paramètres** (query) :
-  - `idCompte` : Identifiant du compte.
-  - `mois` : Mois du budget (optionnel).
-  - `annee` : Année du budget (optionnel).
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
 - **Réponses** :
   - `200` : Opération réussie – retourne les soldes du budget (`ProjectionBudgetSoldes`).
   - `401` : Utilisateur non authentifié.
@@ -65,34 +65,20 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
 
-### `getBudgetsUtilisateur`
+### `getOperationById`
 
-- **Description** : Charge un budget spécifique par son identifiant.
+- **Description** : Charge le détail d'une opération d'un budget.
 - **Méthode HTTP** : `GET`
-- **Chemin** : `/budgets/v2/{idBudget}`
+- **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
   - `idBudget` : Identifiant du budget.
+  - `idOperation` : Identifiant de l'opération.
 - **Réponses** :
-  - `200` : Budget chargé (`BudgetMensuel`).
+  - `200` : Détail de l'opération.
   - `401` : Utilisateur non authentifié.
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
-
-### `reinitializeBudget`
-
-- **Description** : Réinitialise un budget spécifique par son identifiant.
-- **Méthode HTTP** : `DELETE`
-- **Chemin** : `/budgets/v2/{idBudget}`
-- **Rôles autorisés** : `USER_OPERATIONS`
-- **Paramètres** :
-  - `idBudget` : Identifiant du budget.
-- **Réponses** :
-  - `200` : Budget réinitialisé.
-  - `401` : Utilisateur non authentifié.
-  - `403` : Opération non autorisée.
-  - `404` : Données introuvables.
-  - `405` : Compte clos – impossible de réinitialiser le budget.
 
 ### `isBudgetActif`
 
@@ -114,7 +100,7 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ### `setBudgetActif`
 
 - **Description** : Met à jour l'état d'un budget mensuel (ouverture ou clôture).
-- **Méthode HTTP** : `POST`
+- **Méthode HTTP** : `PUT`
 - **Chemin** : `/budgets/v2/{idBudget}/etat`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
@@ -147,7 +133,7 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ### `updateOperation`
 
 - **Description** : Met à jour une opération existante dans un budget.
-- **Méthode HTTP** : `POST`
+- **Méthode HTTP** : `PUT`
 - **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
@@ -214,6 +200,22 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
   - `404` : Données introuvables.
   - `423` : Compte clos.
 
+### `overrideLibelleOperationCompte`
+
+- **Description** : Surcharge un libellé d'opération pour un compte donné.
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/compte/{idCompte}/operations/libelles/override`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idCompte` : Identifiant du compte.
+  - Corps de la requête : payload de surcharge du libellé.
+- **Réponses** :
+  - `200` : Libellé surchargé.
+  - `400` : Paramètres incorrects.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+
 ## Filtres
 
 ### `preMatchingFilter`
@@ -229,3 +231,11 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ## Injections
 
 - **`IBudgetAppProvider budgetService`**: Fournisseur de services pour les opérations sur les budgets mensuels.
+
+## Navigation
+
+- [Home](Home)
+- [Conception globale](Conception-globale)
+- [Conception µS Paramétrages](Conception-µS-Parametrages)
+- [Conception µS Utilisateurs](Conception-µS-Utilisateurs)
+- [Conception µS Comptes](Conception-µS-Comptes)

@@ -1,5 +1,7 @@
 # Diagrammes C4
 
+> Les diagrammes C4 sont mutualisés avec le wiki IHM et constituent la référence visuelle commune frontend/backend.
+
 ## C1 - Contexte
 
 ![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
@@ -50,7 +52,7 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 
 ```
 gestion-budget-serverless/
-├── pom.xml          ← parent (packaging: pom), Quarkus BOM 3.32, Java 21
+├── pom.xml          ← parent (packaging: pom), Quarkus BOM 3.35.1, Java 21
 ├── communs/         ← bibliothèque commune → publiée sur GitHub Packages
 ├── parametrages/    ← µService /parametres/v2/
 ├── utilisateurs/    ← µService /utilisateurs/v2/
@@ -59,4 +61,12 @@ gestion-budget-serverless/
 ```
 
 `communs` doit être **buildé et publié en premier** ; les autres modules en dépendent. C'est l'ordre reflété dans le CI (job `build-communs` → jobs `build-quarkus-*`).
+
+## Navigation
+
+- [Home](Home)
+- [Conception µS Paramétrages](Conception-µS-Parametrages)
+- [Conception µS Utilisateurs](Conception-µS-Utilisateurs)
+- [Conception µS Comptes](Conception-µS-Comptes)
+- [Conception µS Opérations](Conception-µS-Operations)
 

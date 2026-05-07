@@ -1,5 +1,7 @@
 # Diagrammes C4
 
+> Diagrammes C4 partagés (source centralisée dans `gestion-budget-ihm.wiki/schemas`).
+
 ## C1 - Contexte
 
 ![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
@@ -67,3 +69,11 @@ La classe utilise `BusinessTraceContext` pour tracer les opérations et les util
 ## Journalisation
 
 Utilise `Logger` pour journaliser les opérations et les erreurs.
+
+## Navigation
+
+- [Home](Home)
+- [Conception globale](Conception-globale)
+- [Conception µS Utilisateurs](Conception-µS-Utilisateurs)
+- [Conception µS Comptes](Conception-µS-Comptes)
+- [Conception µS Opérations](Conception-µS-Operations)

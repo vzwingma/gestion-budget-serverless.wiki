@@ -12,8 +12,12 @@ L'application est partagée en 2 parties :
 - [Evolution de la solution](https://github.com/vzwingma/gestion-budget-ihm/wiki/Historique-de-l'Architecture)
 
 ## Conception des microservices
-- [Conception Globale](conception-globale)
-    - [Paramétrages](conception-µS-Parametrages)
-    - [Utilisateurs](conception-µS-Utilisateurs)
-    - [Comptes](conception-µS-Comptes)
-    - [Opérations](conception-µS-Operations)
+- [Conception globale](Conception-globale)
+    - [Paramétrages](Conception-µS-Parametrages)
+    - [Utilisateurs](Conception-µS-Utilisateurs)
+    - [Comptes](Conception-µS-Comptes)
+    - [Opérations](Conception-µS-Operations)
+
+## Références d'architecture
+- [README backend](https://github.com/vzwingma/gestion-budget-serverless#readme)
+- [Documentation d'architecture backend](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/ARCHITECTURE.md)

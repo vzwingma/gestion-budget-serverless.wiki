@@ -1,5 +1,7 @@
 # Diagrammes C4
 
+> Diagrammes C4 partagés (source centralisée dans `gestion-budget-ihm.wiki/schemas`).
+
 ## C1 - Contexte
 
 ![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
@@ -59,3 +61,11 @@ La classe `ComptesResource` est un contrôleur REST qui gère les opérations li
 ## Injections
 
 - **`IComptesAppProvider services`**: Fournisseur de services pour les opérations sur les comptes bancaires.
+
+## Navigation
+
+- [Home](Home)
+- [Conception globale](Conception-globale)
+- [Conception µS Paramétrages](Conception-µS-Parametrages)
+- [Conception µS Utilisateurs](Conception-µS-Utilisateurs)
+- [Conception µS Opérations](Conception-µS-Operations)

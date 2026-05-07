@@ -1,5 +1,7 @@
 # Diagrammes C4
 
+> Diagrammes C4 partagés (source centralisée dans `gestion-budget-ihm.wiki/schemas`).
+
 ## C1 - Contexte
 
 ![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
@@ -17,6 +19,18 @@
 La classe `UtilisateursResource` est un contrôleur REST qui gère les opérations liées aux utilisateurs, notamment la récupération des préférences et des dates de dernier accès. Elle agit comme un adaptateur pour le port `IUtilisateursAppProvider`, fournissant des points d'entrée pour les opérations de gestion des utilisateurs.
 
 ## Points d'entrée
+
+### `getUtilisateur`
+
+- **Description** : Retourne le profil de l'utilisateur authentifié.
+- **Méthode HTTP** : `GET`
+- **Chemin** : `/utilisateurs/v2`
+- **Rôles autorisés** : `USER_UTILISATEURS`
+- **Réponses** :
+  - `200` : Opération réussie – retourne le profil utilisateur.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Session introuvable.
 
 ### `getLastAccessDateUtilisateur`
 
@@ -57,3 +71,11 @@ La classe `UtilisateursResource` est un contrôleur REST qui gère les opératio
 ## Injections
 
 - **`IUtilisateursAppProvider service`**: Fournisseur de services pour les opérations sur les utilisateurs.
+
+## Navigation
+
+- [Home](Home)
+- [Conception globale](Conception-globale)
+- [Conception µS Paramétrages](Conception-µS-Parametrages)
+- [Conception µS Comptes](Conception-µS-Comptes)
+- [Conception µS Opérations](Conception-µS-Operations)
