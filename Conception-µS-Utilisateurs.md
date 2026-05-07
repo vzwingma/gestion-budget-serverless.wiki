@@ -4,15 +4,15 @@
 
 ## C1 - Contexte
 
-![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
+![Diagramme C1](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C1/C1.png)
 
 ## C2 - Conteneurs "Application Budgets"
 
-![Diagramme C2](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C2/C2_budget.png)
+![Diagramme C2](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C2/C2_budget.png)
 
 ## C3 - Composant "Utilisateurs"
 
-![Diagramme C3](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C3_ms_utilisateurs/C3_microservice_utilisateurs.png)
+![Diagramme C3](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C3_ms_utilisateurs/C3_microservice_utilisateurs.png)
 
 # API Classe `UtilisateursResource`
 
@@ -79,3 +79,4 @@ La classe `UtilisateursResource` est un contrôleur REST qui gère les opératio
 - [Conception µS Paramétrages](Conception-µS-Parametrages)
 - [Conception µS Comptes](Conception-µS-Comptes)
 - [Conception µS Opérations](Conception-µS-Operations)
+

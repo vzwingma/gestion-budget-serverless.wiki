@@ -4,15 +4,15 @@
 
 ## C1 - Contexte
 
-![Diagramme C1](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C1/C1.png)
+![Diagramme C1](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C1/C1.png)
 
 ## C2 - Conteneurs "Application Budgets"
 
-![Diagramme C2](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C2/C2_budget.png)
+![Diagramme C2](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C2/C2_budget.png)
 
 ## C3 - Composant "Paramétrages"
 
-![Diagramme C3](https://github.com/vzwingma/gestion-budget-ihm/wiki/schemas/C3_ms_params/C3_microservice_params.png)
+![Diagramme C3](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-ihm/schemas/C3_ms_params/C3_microservice_params.png)
 
 ## API Classe `ParametragesResource`
 
@@ -77,3 +77,4 @@ Utilise `Logger` pour journaliser les opérations et les erreurs.
 - [Conception µS Utilisateurs](Conception-µS-Utilisateurs)
 - [Conception µS Comptes](Conception-µS-Comptes)
 - [Conception µS Opérations](Conception-µS-Operations)
+
