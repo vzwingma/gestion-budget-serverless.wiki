@@ -216,6 +216,26 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
 
+## API `AdminBudgetResource`
+
+La classe `AdminBudgetResource` est un contrôleur REST d'administration (`/budgets/v2/admin`) qui gère la consolidation en masse des libellés d'opérations d'un compte. Elle agit comme un adaptateur pour le port `IBudgetAdminAppProvider`.
+
+### `consolidateLibellesOperations`
+
+- **Description** : Met à jour en masse les libellés des opérations d'un compte.
+- **Méthode HTTP** : `POST`
+- **Chemin** : `/budgets/v2/admin/{idCompte}/operations/libelles/override`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idCompte` : Identifiant du compte.
+  - Corps de la requête : liste de `LibelleAvantApres` (JSON).
+- **Réponses** :
+  - `200` : Opération réussie.
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `500` : Opération en échec.
+
 ## Filtres
 
 ### `preMatchingFilter`
@@ -231,6 +251,7 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ## Injections
 
 - **`IBudgetAppProvider budgetService`**: Fournisseur de services pour les opérations sur les budgets mensuels.
+- **`IBudgetAdminAppProvider budgetAdminService`**: Fournisseur de services pour l'administration des budgets (`AdminBudgetResource`).
 
 ## Navigation
 

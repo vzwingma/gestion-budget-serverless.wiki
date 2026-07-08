@@ -52,7 +52,7 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 
 ```
 gestion-budget-serverless/
-├── pom.xml          ← parent (packaging: pom), Quarkus BOM 3.35.1, Java 21
+├── pom.xml          ← parent (packaging: pom), Quarkus BOM 3.37.1, Java 25 (Mandrel 25 natif — [ADR-003](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/003-upgrade-java25-mandrel25.md))
 ├── communs/         ← bibliothèque commune → publiée sur GitHub Packages
 ├── parametrages/    ← µService /parametres/v2/
 ├── utilisateurs/    ← µService /utilisateurs/v2/
