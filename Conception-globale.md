@@ -1,6 +1,8 @@
-# Diagrammes C4
+# Diagramme global
 
-![Diagramme global](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-services/schema/diagram-services.png)
+![Diagramme global](https://raw.githubusercontent.com/wiki/vzwingma/gestion-budget-serverless/schema/diagram-services.png)
+
+# Diagrammes C4
 
 > Les diagrammes C4 sont mutualisés avec le wiki IHM et constituent la référence visuelle commune frontend/backend.
 
