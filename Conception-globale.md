@@ -40,7 +40,7 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 | `api/security/JwtRolesAugmentor` | Contrôle strict de l'issuer Google (2 formes), `email` requis, `email_verified=true`, attribution des rôles applicatifs |
 | `utils/security/SecurityUtils` | Sanitisation des inputs |
 | `utils/security/JWTUtils` | Parsing JWT maison, **hors chemin d'authentification** (suppression prévue Phase 4 du plan 004) |
-| `utils/exceptions/` | Exceptions typées : `DataNotFoundException`, `UserNotAuthorizedException`, `BudgetNotFoundException`, `CompteClosedException`, `BadParametersException` |
+| `utils/exceptions/` | Exceptions typées : `DataNotFoundException`, `UserNotAuthorizedException`, `BudgetNotFoundException`, `CompteClosedException`, `BadParametersException`, `DonneeCorrompueException` |
 | `data/trace/BusinessTraceContext` | Contexte de trace MDC (effacé après chaque réponse) |
 | `aws-deploy/` | Templates SAM et configuration API Gateway |
 
@@ -55,6 +55,53 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 **Codes HTTP d'authentification** – Jeton absent, invalide ou expiré → **401** (auparavant 403), y compris sur les endpoints `@PermitAll` quand un jeton invalide est envoyé ; `@PermitAll` sans jeton → 200. Limite connue : JWKS / discovery Google injoignable → 500. Le jeton est masqué dans les logs par `quarkus.log.category."io.quarkus.oidc.runtime.OidcProvider".level=ERROR` (à revérifier à chaque montée de version de `quarkus-oidc`). La clé d'API (`ApiKeyRequired` + Usage Plan) est configurée manuellement dans la console AWS. Le jeton JWT maison, le cache et la collection `jwks_auth_signing_keys` ne servent plus à l'authentification.
 
 **Appels inter-µServices** – Le µService `operations` appelle `comptes` et `parametrages` via des interfaces SPI (`IComptesServiceProvider`, `IParametragesServiceProvider`) implémentées par des clients REST MicroProfile.
+
+## Base de données : MongoDB Atlas
+
+Les données sont stockées dans **MongoDB Atlas** (accès via Quarkus MongoDB Panache, pattern Repository).
+
+| Collection | µService | Contenu |
+|---|---|---|
+| `comptes` | comptes | Comptes bancaires par utilisateur |
+| `budgets` | operations | Budgets mensuels ; les **opérations sont embarquées** dans `listeOperations` (il n'existe pas de collection `operations`) |
+| `categories` | parametrages | Catégories et sous-catégories |
+| `utilisateurs` | utilisateurs | Profils et préférences |
+| `_migrations` | tous (`communs`) | Suivi des migrations |
+
+**Budgets** : l'`_id` d'un budget est `<idCompte>_<AAAA>_<MM>`. Un budget se lit par `_id` ; le « dernier budget ≤ M » se lit en une requête (égalité sur `idCompteBancaire` + plage d'`_id`, tri décroissant).
+
+**Timeouts et pool du client** (4 µServices, profils dev et prod) : `server-selection-timeout` 5S, `connect-timeout` 3S, `read-timeout` 8S, `max-pool-size` 10, `min-pool-size` 0, `max-connection-idle-time` 60S. `wait-queue-timeout` n'existe pas dans Quarkus 3.40.1. L'agrégation des libellés d'opérations n'est bornée que par le `read-timeout` client (pas de limite côté serveur).
+
+### Migrations MongoDB
+
+Mécanisme maison au démarrage de chaque µService ([ADR-002](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/002-migrations-mongodb-maison.md)), rendu sûr en cas de démarrages simultanés par une **réservation atomique par version** ([ADR-006](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/006-reservation-atomique-migrations-mongodb.md)) :
+
+- états `EN_COURS` / `SUCCES` / `ECHEC`, champ `owner`, bail de 5 minutes (non renouvelé) ;
+- la chaîne s'arrête sur un `ECHEC`, sur un échec de finalisation, ou si la version est tenue par un autre runner ; elle continue si la version est déjà en `SUCCES` ;
+- `V002` crée les index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}` (non unique) ; borné par le `read-timeout`, il passe en `ECHEC` puis est rejoué s'il le dépasse.
+
+### Codes HTTP et gestion des erreurs
+
+| Cas | Code |
+|---|---|
+| Paramètre invalide (dont virement source = destination, virement sans `etat`) | 400 |
+| Budget, compte destination ou utilisateur introuvable | 404 |
+| Compte clos (dont virement vers un compte clos) | 406 |
+| Donnée corrompue (ex. budget sans `mois`) | 500 |
+| Toute erreur MongoDB (timeout, indisponibilité, socket, commande…) | 503 |
+
+- **Absence ≠ erreur technique** : un budget absent donne 404 ; une erreur Mongo donne 503 et n'initialise jamais de budget vierge.
+- **Compte inactif** : le budget d'un mois sans budget renvoie **200** avec le dernier budget antérieur, `actif=false` (le mois renvoyé peut différer du mois demandé).
+- **Compte neuf** : budget vierge. **Écart ≤ 24 mois** : mois intermédiaires créés. **Écart > 24 mois** : solde du dernier budget repris, sans mois intermédiaires.
+- **Mode dégradé (affichage seulement)** : erreur Mongo sur le mois précédent → le mois demandé est servi avec le solde stocké, sans enregistrement.
+- **Virement interne** ([ADR-007](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/007-coherence-virement-ecriture-sequentielle-compensee.md)) : écritures séquentielles (source puis cible) avec compensation de la source si la cible échoue, sans transaction MongoDB.
+- **Dernier accès utilisateur** : utilisateur inconnu → 404 ; la date est écrite par un `$set` ciblé avant l'envoi de la réponse.
+
+Détail : [`docs/ARCHITECTURE.md`](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/ARCHITECTURE.md).
+
+### Résumé de la Phase 1 (plan 004, fiabilité MongoDB)
+
+Réservation atomique des migrations, index V002, timeouts et pool Mongo, lecture des budgets par `_id`, tri des lectures, libellés groupés côté MongoDB, virement séquentiel compensé, dernier accès fiable, mapping des erreurs Mongo en 503 et des données corrompues en 500. Les `*MongoTest` (Testcontainers) sont exclus des builds natifs master/tags et joués par `build-on-all` et Sonar.
 
 ## Structure Maven multi-modules
 
