@@ -42,9 +42,10 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 | `config/EffectiveConfigLogger` | Log `[CONFIG]` au démarrage : valeurs effectives non sensibles |
 | `api/security/JwtRolesAugmentor` | Contrôle strict de l'issuer Google (2 formes), `email` requis, `email_verified=true`, attribution des rôles applicatifs |
 | `utils/security/SecurityUtils` | Sanitisation des inputs |
-| `utils/security/JWTUtils` | Parsing JWT maison, **hors chemin d'authentification** (suppression prévue Phase 4 du plan 004) |
-| `utils/exceptions/` | Exceptions typées : `DataNotFoundException`, `UserNotAuthorizedException`, `BudgetNotFoundException`, `CompteClosedException`, `BadParametersException`, `DonneeCorrompueException`, `ConflictException`, `ServiceDistantIndisponibleException` |
+| `api/security/OidcIndisponibleFailureHandler`, `api/security/OidcRequestTimeoutFilter` | OIDC (Google) injoignable ou plus lent que `budget.oidc.request-timeout` (3 s) → **503** générique ; le code JWT maison (`JWTUtils`, cache JWKS…) a été supprimé en Phase 4 |
+| `utils/exceptions/` | Exceptions typées : `DataNotFoundException`, `UserNotAuthorizedException`, `BudgetNotFoundException`, `CompteClosedException`, `BadParametersException`, `DonneeCorrompueException`, `ConflictException`, `ModificationConcurrenteException`, `ServiceDistantIndisponibleException` |
 | `data/trace/BusinessTraceContext` | Contexte de trace MDC (effacé après chaque réponse) |
+| MDC `awsTraceId` (`AbstractAPIInterceptors`) | Identifiant de corrélation entre Lambdas, extrait de `X-Amzn-Trace-Id` (voir [Observabilité](#observabilité-par-les-logs-et-corrélation)) |
 | `aws-deploy/` | Templates SAM et configuration API Gateway |
 
 ## Patterns clés
@@ -55,7 +56,7 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 
 **Sécurité** – L'authentification est assurée par l'extension `quarkus-oidc` (mode `service`, Google `https://accounts.google.com`, discovery activée, audience = `client-id`), conformément à [ADR-005](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/005-authentification-jwt-extension-quarkus.md) : signature, `iss`, `aud` et `exp` vérifiés, rotation des clés JWKS gérée par l'extension. Google émettant deux formes d'issuer, `issuer=any` est utilisé et `JwtRolesAugmentor` contrôle strictement les deux formes valides ; il exige aussi `email` et `email_verified=true`, puis attribue les rôles applicatifs à tout utilisateur authentifié. Le filtre de sécurité (`JwtSecurityFilter`, concrétisation d'`AbstractAPISecurityFilter`) est **mutualisé dans `communs`** ; chaque µService déclare `@RolesAllowed` avec des constantes issues de son propre `*APIEnum`. Le rôle `USER_OPERATIONS` est défini dans `OperationsAPIEnum.OPERATIONS_ROLE`, etc.
 
-**Codes HTTP d'authentification** – Jeton absent, invalide ou expiré → **401** (auparavant 403), y compris sur les endpoints `@PermitAll` autres que `/_info` (ex. GET catégories de `parametrages`) quand un jeton invalide est envoyé ; `@PermitAll` sans jeton → 200. **Exception `/_info`** ([ADR-008](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/008-endpoint-info-public-tenant-oidc-desactive.md)) : `/_info` des 4 services répond **200 quel que soit le jeton** (absent, invalide, expiré, `Bearer null`, valide ignoré). Mécanisme : tenant OIDC `info-public` désactivé (`tenant-enabled=false`, `tenant-paths=<BASE>/_info`) et `InfoPublicTenantResolver` (`communs`), qui renvoie `info-public` uniquement pour un chemin finissant par `/_info` et `Default` ailleurs (`null` ne suffit pas : la résolution statique par dernier segment sélectionnerait `info-public` pour une URL finissant par `/info-public`). Les variantes `/_info/`, `/_info;x`, `/_INFO` restent sur le tenant par défaut (401 avec un jeton invalide, échec fermé), de même que `/categories/_info` est 200 sans validation de jeton (`@PermitAll`, figé par un test). Logs « Accès anonyme » et « Clé API non trouvée » en DEBUG pour `/_info`, WARN ailleurs. À revérifier à chaque montée de `quarkus-oidc` (ordre des resolvers). Limite connue : JWKS / discovery Google injoignable → 500. Le jeton est masqué dans les logs par `quarkus.log.category."io.quarkus.oidc.runtime.OidcProvider".level=ERROR` (à revérifier à chaque montée de version de `quarkus-oidc`). La clé d'API (`ApiKeyRequired` + Usage Plan) est configurée manuellement dans la console AWS. Le jeton JWT maison, le cache et la collection `jwks_auth_signing_keys` ne servent plus à l'authentification.
+**Codes HTTP d'authentification** – Jeton absent, invalide ou expiré → **401** (auparavant 403), y compris sur les endpoints `@PermitAll` autres que `/_info` (ex. GET catégories de `parametrages`) quand un jeton invalide est envoyé ; `@PermitAll` sans jeton → 200. **Exception `/_info`** ([ADR-008](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/008-endpoint-info-public-tenant-oidc-desactive.md)) : `/_info` des 4 services répond **200 quel que soit le jeton** (absent, invalide, expiré, `Bearer null`, valide ignoré). Mécanisme : tenant OIDC `info-public` désactivé (`tenant-enabled=false`, `tenant-paths=<BASE>/_info`) et `InfoPublicTenantResolver` (`communs`), qui renvoie `info-public` uniquement pour un chemin finissant par `/_info` et `Default` ailleurs (`null` ne suffit pas : la résolution statique par dernier segment sélectionnerait `info-public` pour une URL finissant par `/info-public`). Les variantes `/_info/`, `/_info;x`, `/_INFO` restent sur le tenant par défaut (401 avec un jeton invalide, échec fermé), de même que `/categories/_info` est 200 sans validation de jeton (`@PermitAll`, figé par un test). Logs « Accès anonyme » et « Clé API non trouvée » en DEBUG pour `/_info`, WARN ailleurs. À revérifier à chaque montée de `quarkus-oidc` (ordre des resolvers). **Google (OIDC) injoignable → 503** (et non plus 500) : `OidcIndisponibleFailureHandler` répond 503 `text/plain` au corps générique « Service d'authentification momentanément indisponible » ; un jeton forgé, expiré ou non signé reste en **401**. `OidcRequestTimeoutFilter` borne chaque requête OIDC (discovery, JWKS) à `budget.oidc.request-timeout=3S` (propriété de `communs`, réglable sans recompiler ; pire cas à froid ~7 s, sous la limite Lambda de 15 s) : un Google lent (> 3 s) donne donc aussi un 503. Le jeton est masqué dans les logs par `quarkus.log.category."io.quarkus.oidc.runtime.OidcProvider".level=ERROR` (à revérifier à chaque montée de version de `quarkus-oidc`). La clé d'API (`ApiKeyRequired` + Usage Plan) est configurée manuellement dans la console AWS. Le code JWT maison et le refresh JWKS ont été supprimés (Phase 4) ; la collection `jwks_auth_signing_keys` n'est plus utilisée (drop à faire par le 👤, QUA puis PROD).
 
 **Appels inter-µServices** – Le µService `operations` appelle `comptes` et `parametrages` via des interfaces SPI (`IComptesServiceProvider`, `IParametragesServiceProvider`) implémentées par des clients REST MicroProfile. Ces appels sont résilients (voir [Configuration commune et résilience des appels](#configuration-commune-et-résilience-des-appels)).
 
@@ -85,6 +86,21 @@ Décision : [ADR-009](https://github.com/vzwingma/gestion-budget-serverless/blob
 - **Instrumentation** : `[HTTP-METRIC] op status durationMs cold` (une ligne par requête entrante) et `[REST-METRIC] client method status|timeout|connect-error durationMs` (appels sortants), catégorie `io.github.vzwingma.finances.budget.metrics` fixée à INFO, jamais d'identifiant ni de jeton. Requêtes CloudWatch Logs Insights : [`docs/ARCHITECTURE.md`](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/ARCHITECTURE.md).
 - Pire cas Mongo de 16 s (au-delà des 15 s de la Lambda) : accepté.
 
+### Observabilité par les logs et corrélation
+
+Décision : [ADR-010](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/010-observabilite-par-logs-retrait-opentelemetry.md) (plan 004, Phase 3). OpenTelemetry est **retiré** (il exportait vers un endpoint inexistant) ; Micrometer n'est pas utilisé ; pas de X-Ray. Les logs CloudWatch sont la source unique.
+
+- **MDC `awsTraceId`** : alimenté depuis le `Root=` de l'en-tête `X-Amzn-Trace-Id`, retenu seulement s'il respecte `^1-[0-9a-f]{8}-[0-9a-f]{24}$` (en-tête de 256 caractères au plus). Sinon (absent, invalide, CR/LF) le MDC reste vide, sans erreur. Nettoyé dans un `finally` à la fin de chaque requête (conteneur Lambda réutilisé).
+- **Format de log** : `[awsTraceId=%X{awsTraceId}]` (à la place de traceId / spanId / parentId).
+- **Propagation** : `operations` ajoute `X-Amzn-Trace-Id: Root=<awsTraceId>` à ses appels vers `comptes` et `parametrages` (le `Root` est revalidé avant envoi ; l'en-tête entrant n'est jamais recopié tel quel). Une requête IHM porte donc le même `awsTraceId` dans les logs des 3 Lambdas.
+- **Requête CloudWatch Logs Insights** (groupes de logs de `operations`, `comptes` et `parametrages` ; non exécutée à ce jour, à contrôler en QUA) :
+
+```
+fields @timestamp, @log, @message
+| filter @message like /awsTraceId=1-67890abc-0123456789abcdef01234567/
+| sort @timestamp asc
+```
+
 ## Base de données : MongoDB Atlas
 
 Les données sont stockées dans **MongoDB Atlas** (accès via Quarkus MongoDB Panache, pattern Repository).
@@ -92,7 +108,7 @@ Les données sont stockées dans **MongoDB Atlas** (accès via Quarkus MongoDB P
 | Collection | µService | Contenu |
 |---|---|---|
 | `comptes` | comptes | Comptes bancaires par utilisateur |
-| `budgets` | operations | Budgets mensuels ; les **opérations sont embarquées** dans `listeOperations` (il n'existe pas de collection `operations`) |
+| `budgets` | operations | Budgets mensuels ; les **opérations sont embarquées** dans `listeOperations` (il n'existe pas de collection `operations`). Champ `version` (verrou optimiste), absent de l'API |
 | `categories` | parametrages | Catégories et sous-catégories |
 | `utilisateurs` | utilisateurs | Profils et préférences |
 | `_migrations` | tous (`communs`) | Suivi des migrations |
@@ -107,7 +123,8 @@ Mécanisme maison au démarrage de chaque µService ([ADR-002](https://github.co
 
 - états `EN_COURS` / `SUCCES` / `ECHEC`, champ `owner`, bail de 5 minutes (non renouvelé) ;
 - la chaîne s'arrête sur un `ECHEC`, sur un échec de finalisation, ou si la version est tenue par un autre runner ; elle continue si la version est déjà en `SUCCES` ;
-- `V002` crée les index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}` (non unique) ; borné par le `read-timeout`, il passe en `ECHEC` puis est rejoué s'il le dépasse.
+- `V002` crée les index `budgets {idCompteBancaire, annee, mois}` et `utilisateurs {login}` (non unique) ; borné par le `read-timeout`, il passe en `ECHEC` puis est rejoué s'il le dépasse ;
+- `V003` (`InitVersionBudgets`) initialise `version = 0` sur les budgets qui n'en ont pas (verrou optimiste) ; idempotente. **À exécuter en QUA avant le trafic** : le code tolère malgré tout une `version` absente.
 
 ### Codes HTTP et gestion des erreurs
 
@@ -117,6 +134,8 @@ Mécanisme maison au démarrage de chaque µService ([ADR-002](https://github.co
 | Budget, compte (dont compte inconnu hors virement), compte destination ou utilisateur introuvable | 404 |
 | Compte clos (dont virement vers un compte clos) | 406 |
 | Virement en création : id d'opération déjà présent sur le compte destination | 409 |
+| **Modification concurrente** du budget (verrou optimiste, après 2 relances) : message « Modification concurrente : le budget a été modifié par une autre requête. Veuillez réessayer. » | 409 |
+| Google (OIDC) injoignable ou lent à l'authentification (corps `text/plain` générique) | 503 |
 | Donnée corrompue (ex. budget sans `mois`) | 500 |
 | Toute erreur MongoDB (timeout, indisponibilité, socket, commande…) | 503 |
 | Panne ou timeout du service `comptes` / `parametrages`, ou réponse inattendue de l'aval (dont 401 / 403) | 503 |
@@ -126,6 +145,7 @@ Mécanisme maison au démarrage de chaque µService ([ADR-002](https://github.co
 - **Compte neuf** : budget vierge. **Écart ≤ 24 mois** : mois intermédiaires créés. **Écart > 24 mois** : solde du dernier budget repris, sans mois intermédiaires.
 - **Mode dégradé (affichage seulement)** : erreur Mongo sur le mois précédent → le mois demandé est servi avec le solde stocké, sans enregistrement.
 - **Virement interne** ([ADR-007](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/007-coherence-virement-ecriture-sequentielle-compensee.md)) : écritures séquentielles (source puis cible) avec compensation de la source si la cible échoue, sans transaction MongoDB.
+- **Verrou optimiste des budgets** ([ADR-011](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/adr/011-integrite-ecritures-budgets-verrou-optimiste.md)) : champ `long version` (`@JsonIgnore`, hors JSON et OpenAPI). Budget existant : `replaceOne` conditionné à la version lue (filtre tolérant version `0` ou absente) ; nouveau budget : `insertOne` (clé dupliquée E11000 = conflit) ; mises à jour ciblées (compensation du virement, admin `overrideLibelles`) : `$inc version`. Sur conflit, le cas d'usage complet est relancé **2 fois au maximum**, puis **409**. Le GET d'un budget n'écrit plus que pour un nouveau budget ou un report de solde M-1 modifié ; sur conflit pendant un affichage, il relit et sert le budget sans erreur. Limite connue (R2) : si la cible d'un virement est en conflit **et** que la compensation de la source échoue, le virement n'est pas relancé et le message « veuillez réessayer » du 409 est trompeur (reprise manuelle ; échec loggé en ERROR).
 - **Dernier accès utilisateur** : utilisateur inconnu → 404 ; la date est écrite par un `$set` ciblé avant l'envoi de la réponse.
 
 Détail : [`docs/ARCHITECTURE.md`](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/ARCHITECTURE.md).
@@ -137,6 +157,10 @@ Réservation atomique des migrations, index V002, timeouts et pool Mongo, lectur
 ### Résumé de la Phase 2 (plan 004, mutualisation et résilience)
 
 Providers mutualisés dans `communs`, configuration commune et un seul `application.properties` par module (profils Quarkus), timeouts et retry ciblé des appels inter-services, erreurs de l'aval en 503 (compte inconnu en 404), lecture compte / budget en parallèle, cache des catégories, instrumentation `[HTTP-METRIC]` / `[REST-METRIC]`. Montée en **Quarkus 4.0.1**. Les `@QuarkusTest` des modules démarrent MongoDB par Dev Services : Docker est requis pour les jouer.
+
+### Résumé des Phases 3 et 4 (plan 004, observabilité et modernisation ; PR #244)
+
+Retrait d'OpenTelemetry et corrélation des logs par `awsTraceId` (ADR-010) ; suppression du code JWT maison et du refresh JWKS ; Google injoignable ou lent → 503 générique (401 conservé pour un jeton invalide) ; ports sans dépendance à Panache / BSON ; verrou optimiste des budgets avec nouveau code **409 « modification concurrente »** et migration V003 (ADR-011). Restent à faire par le 👤 : V003 en QUA avant trafic, contrôle QUA de la corrélation, drop de `jwks_auth_signing_keys` (QUA puis PROD, `mongoexport` préalable), traçabilité du 409 dans le plan IHM 011.
 
 ## Structure Maven multi-modules
 
