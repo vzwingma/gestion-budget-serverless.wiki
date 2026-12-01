@@ -30,7 +30,7 @@ Pour que le déploiement via SAM fonctionne, des paramètres sont définis dans 
 | DATABASE_URL | URL de la base de données |
 | OIDC_JWT_ID_APPUSERCONTENT | l'id de la AppUser chez Google |
 
-_Remarque_ : pour que la transformation SED fonctionne correctement, la variable `DATABASE_URL` doit être structurée de la façon suivante : `mongodb\+srv:\/\/<login>:<mot_de_passe>@<url_du_cluster_atlas>.mongodb.net\/?retryWrites=true\&w=majority`
+_Remarque_ : ces secrets sont transmis au template SAM par `--parameter-overrides` (paramètres SAM `DatabaseUrl`, `DatabaseName`, `OidcJwtIdAppUserContent`), puis exposés aux Lambdas sous les variables d'environnement `QUARKUS_MONGODB_CONNECTION_STRING`, `QUARKUS_MONGODB_DATABASE` et `OIDC_JWT_ID_APPUSERCONTENT`. Les valeurs se saisissent **littéralement**, sans échappement (il n'y a plus de transformation `sed` sur le template). `DATABASE_URL` ne porte pas les options de connexion, le template y ajoute `&ssl=true&authSource=admin&retryWrites=true&w=majority` : `mongodb+srv://<login>:<mot_de_passe>@<url_du_cluster_atlas>.mongodb.net/?...` (voir [`docs/ARCHITECTURE.md`](https://github.com/vzwingma/gestion-budget-serverless/blob/master/docs/ARCHITECTURE.md), section Variables d'environnement).
 
 
 Pour que le déploiement via SAM fonctionne, des paramètres sont définis dans la configuration `settings/variables/actions` de GitHub: 
@@ -39,8 +39,10 @@ Pour que le déploiement via SAM fonctionne, des paramètres sont définis dans 
 |----|----|
 | APP_CONFIG_URL_IHM | URL(s) de la partie IHM pour la configuration CORS |
 | APP_CONFIG_URL_BACKENDS | URL vers l'API Gateway pour les flux inter-µServices |
+| QUARKUS_LOG_LEVEL | Niveau de log Quarkus |
+| MONGODB_LOG_LEVEL | Niveau de log du driver MongoDB |
 
-_Remarque_ : pour que la transformation SED fonctionne correctement, les variables `APP_CONFIG_URL_IHM` et `APP_CONFIG_URL_BACKENDS` doivent être structurées de la façon suivante : `http:\/\/localhost:3000,http:\/\/localhost:4011,,http:\/\/<nom_du_bucket_S3>\.s3-website\.eu-west-3\.amazonaws.com`
+_Remarque_ : ces valeurs se saisissent **littéralement**, sans échappement (par exemple `http://localhost:3000,http://<nom_du_bucket_S3>.s3-website.eu-west-3.amazonaws.com`) : une valeur pré-échappée casse silencieusement la comparaison d'origine CORS. `APP_CONFIG_URL_BACKENDS` n'est posée que sur la fonction `operations`.
 
 
 ## CloudFormation - Déploiement avec SAM

@@ -26,7 +26,7 @@ config/       → Configuration Quarkus (OpenAPI, hints de réflexion GraalVM)
 utils/        → Classes utilitaires métier
 ```
 
-Les ressources REST injectent uniquement l'**interface** du port métier (`IXxxAppProvider`). Le service métier injecte uniquement l'**interface** du port de données (`IXxxRepository`). Aucun couplage direct entre les couches.
+Les ressources REST injectent uniquement l'**interface** du port métier (`IXxxAppProvider`). Le service métier injecte uniquement l'**interface** du port de données (`IXxxRepository`). Aucun couplage direct entre les couches. Les ports sont **purs** : aucun type Panache, `org.bson` ni `com.mongodb` dans `business/ports` (les `IXxxRepository` n'étendent plus Panache ; l'adaptateur `spi` déclare `implements IXxxRepository, ReactivePanacheMongoRepository<X>`), règle verrouillée par un `PortsPursArchitectureTest` par module.
 
 ## Module `communs`
 
@@ -34,7 +34,7 @@ Bibliothèque partagée par tous les microservices, publiée sur GitHub Packages
 
 | Package | Rôle |
 |---|---|
-| `api/AbstractAPIResource` | Base des ressources REST – endpoint `/info` |
+| `api/AbstractAPIResource` | Base des ressources REST – logique de l'endpoint public `GET <base>/_info` (exposé par le `RootAPIResource` de chaque module) |
 | `api/AbstractAPIInterceptors` | Intercepteurs de logging des requêtes/réponses |
 | `api/security/AbstractAPISecurityFilter` | Expose l'identité validée par `quarkus-oidc` (email, jeton propagé) et l'`X-Api-Key` |
 | `api/security/JwtSecurityFilter`, `api/APIExceptionsHandler`, `spi/SPIExceptionsHandler`, `api/APITraceFilters` | **Providers concrets mutualisés** (découverts par Jandex dans les 4 services) : filtre de sécurité, mappers d'exceptions → HTTP (API et MongoDB), filtres de trace + `[HTTP-METRIC]`. Seuls `RootAPIResource` et `OpenAPIConfig` restent dans chaque module |
@@ -115,7 +115,7 @@ Les données sont stockées dans **MongoDB Atlas** (accès via Quarkus MongoDB P
 
 **Budgets** : l'`_id` d'un budget est `<idCompte>_<AAAA>_<MM>`. Un budget se lit par `_id` ; le « dernier budget ≤ M » se lit en une requête (égalité sur `idCompteBancaire` + plage d'`_id`, tri décroissant).
 
-**Timeouts et pool du client** (configuration commune de `communs`, 4 µServices, tous profils) : `server-selection-timeout` 5S, `connect-timeout` 3S, `read-timeout` 8S, `max-pool-size` 10, `min-pool-size` 0, `max-connection-idle-time` 60S. `wait-queue-timeout` n'existe pas dans Quarkus 3.40.1 (constaté à l'époque, non revérifié sur 4.0.1). L'agrégation des libellés d'opérations n'est bornée que par le `read-timeout` client (pas de limite côté serveur).
+**Timeouts et pool du client** (configuration commune de `communs`, 4 µServices, tous profils) : `server-selection-timeout` 5S, `connect-timeout` 3S, `read-timeout` 8S, `max-pool-size` 10, `min-pool-size` 0, `max-connection-idle-time` 60S. `wait-queue-timeout` n'existe pas dans `quarkus-mongodb-client` (constaté en 3.40.1, toujours absent en 4.0.1). L'agrégation des libellés d'opérations n'est bornée que par le `read-timeout` client (pas de limite côté serveur).
 
 ### Migrations MongoDB
 
@@ -152,7 +152,7 @@ Détail : [`docs/ARCHITECTURE.md`](https://github.com/vzwingma/gestion-budget-se
 
 ### Résumé de la Phase 1 (plan 004, fiabilité MongoDB)
 
-Réservation atomique des migrations, index V002, timeouts et pool Mongo, lecture des budgets par `_id`, tri des lectures, libellés groupés côté MongoDB, virement séquentiel compensé, dernier accès fiable, mapping des erreurs Mongo en 503 et des données corrompues en 500. Les `*MongoTest` (Testcontainers) sont exclus des builds natifs master/tags et joués par `build-on-all` et Sonar.
+Réservation atomique des migrations, index V002, timeouts et pool Mongo, lecture des budgets par `_id`, tri des lectures, libellés groupés côté MongoDB, virement séquentiel compensé, dernier accès fiable, mapping des erreurs Mongo en 503 et des données corrompues en 500. Les tests Mongo réels (`*MongoTest`, Testcontainers) sont exclus de tous les builds CI par le profil Maven `ci-sans-mongo` (8 classes, dont les tests de migrations et de verrou optimiste) : à jouer en local avec Docker (commandes dans le [README](https://github.com/vzwingma/gestion-budget-serverless#tests)).
 
 ### Résumé de la Phase 2 (plan 004, mutualisation et résilience)
 
@@ -161,6 +161,10 @@ Providers mutualisés dans `communs`, configuration commune et un seul `applicat
 ### Résumé des Phases 3 et 4 (plan 004, observabilité et modernisation ; PR #244)
 
 Retrait d'OpenTelemetry et corrélation des logs par `awsTraceId` (ADR-010) ; suppression du code JWT maison et du refresh JWKS ; Google injoignable ou lent → 503 générique (401 conservé pour un jeton invalide) ; ports sans dépendance à Panache / BSON ; verrou optimiste des budgets avec nouveau code **409 « modification concurrente »** et migration V003 (ADR-011). Restent à faire par le 👤 : V003 en QUA avant trafic, contrôle QUA de la corrélation, drop de `jwks_auth_signing_keys` (QUA puis PROD, `mongoexport` préalable), traçabilité du 409 dans le plan IHM 011.
+
+### Résumé de la Phase 5 (plan 004, alignement de la documentation)
+
+Alignement de `docs/ARCHITECTURE.md`, du README et de ce wiki sur le code : verbes et chemins HTTP des endpoints (`POST` pour la modification d'une opération et de l'état d'un budget, `/budgets/v2/soldes`, `GET` / `DELETE /budgets/v2/{idBudget}`, `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override`, `/_info` des 4 services), structure des dossiers, variables d'environnement SAM, versions de la pile, profil `ci-sans-mongo` (8 classes exclues) et pipelines CI (`build-on-all`, `build-on-master`, `build-on-tags`). Aucune modification de code ni de contrat d'API.
 
 ## Structure Maven multi-modules
 

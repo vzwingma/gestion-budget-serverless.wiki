@@ -17,7 +17,7 @@
 
 ## API `BudgetsResource`
 
-La classe `BudgetsResource` est un contrôleur REST qui gère les opérations liées aux budgets mensuels des utilisateurs. Elle agit comme un adaptateur pour le port `IOperationsAppProvider`, fournissant des points d'entrée pour les opérations de gestion des budgets.
+La classe `BudgetsResource` est un contrôleur REST qui gère les opérations liées aux budgets mensuels des utilisateurs. Elle agit comme un adaptateur pour le port `IBudgetAppProvider`, fournissant des points d'entrée pour les opérations de gestion des budgets.
 
 ## Points d'entrée
 
@@ -41,12 +41,14 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 
 - **Description** : Recherche d'un solde d'un budget mensuel pour un compte d'un utilisateur.
 - **Méthode HTTP** : `GET`
-- **Chemin** : `/budgets/v2/{idBudget}/soldes`
+- **Chemin** : `/budgets/v2/soldes`
 - **Rôles autorisés** : `USER_OPERATIONS`
-- **Paramètres** :
-  - `idBudget` : Identifiant du budget.
+- **Paramètres** (query) :
+  - `idCompte` : Identifiant du compte (obligatoire).
+  - `mois` : Mois du budget (optionnel).
+  - `annee` : Année du budget (optionnelle).
 - **Réponses** :
-  - `200` : Opération réussie – retourne les soldes du budget (`ProjectionBudgetSoldes`).
+  - `200` : Opération réussie – retourne les soldes des budgets (liste de `ProjectionBudgetSoldes`).
   - `401` : Utilisateur non authentifié.
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
@@ -65,20 +67,34 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
 
-### `getOperationById`
+### `getBudgetsUtilisateur`
 
-- **Description** : Charge le détail d'une opération d'un budget.
+- **Description** : Charge un budget par son identifiant.
 - **Méthode HTTP** : `GET`
-- **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
+- **Chemin** : `/budgets/v2/{idBudget}`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
   - `idBudget` : Identifiant du budget.
-  - `idOperation` : Identifiant de l'opération.
 - **Réponses** :
-  - `200` : Détail de l'opération.
+  - `200` : Budget chargé (`BudgetMensuel`).
   - `401` : Utilisateur non authentifié.
   - `403` : Opération non autorisée.
   - `404` : Données introuvables.
+
+### `reinitializeBudget`
+
+- **Description** : Réinitialise un budget.
+- **Méthode HTTP** : `DELETE`
+- **Chemin** : `/budgets/v2/{idBudget}`
+- **Rôles autorisés** : `USER_OPERATIONS`
+- **Paramètres** :
+  - `idBudget` : Identifiant du budget.
+- **Réponses** :
+  - `200` : Budget réinitialisé (`BudgetMensuel`).
+  - `401` : Utilisateur non authentifié.
+  - `403` : Opération non autorisée.
+  - `404` : Données introuvables.
+  - `405` : Compte clos, impossible de réinitialiser le budget.
 
 ### `isBudgetActif`
 
@@ -100,7 +116,7 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ### `setBudgetActif`
 
 - **Description** : Met à jour l'état d'un budget mensuel (ouverture ou clôture).
-- **Méthode HTTP** : `PUT`
+- **Méthode HTTP** : `POST`
 - **Chemin** : `/budgets/v2/{idBudget}/etat`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
@@ -133,7 +149,7 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
 ### `updateOperation`
 
 - **Description** : Met à jour une opération existante dans un budget.
-- **Méthode HTTP** : `PUT`
+- **Méthode HTTP** : `POST`
 - **Chemin** : `/budgets/v2/{idBudget}/operations/{idOperation}`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
@@ -200,22 +216,6 @@ La classe `BudgetsResource` est un contrôleur REST qui gère les opérations li
   - `404` : Données introuvables.
   - `423` : Compte clos.
 
-### `overrideLibelleOperationCompte`
-
-- **Description** : Surcharge un libellé d'opération pour un compte donné.
-- **Méthode HTTP** : `POST`
-- **Chemin** : `/budgets/v2/compte/{idCompte}/operations/libelles/override`
-- **Rôles autorisés** : `USER_OPERATIONS`
-- **Paramètres** :
-  - `idCompte` : Identifiant du compte.
-  - Corps de la requête : payload de surcharge du libellé.
-- **Réponses** :
-  - `200` : Libellé surchargé.
-  - `400` : Paramètres incorrects.
-  - `401` : Utilisateur non authentifié.
-  - `403` : Opération non autorisée.
-  - `404` : Données introuvables.
-
 ## API `AdminBudgetResource`
 
 La classe `AdminBudgetResource` est un contrôleur REST d'administration (`/budgets/v2/admin`) qui gère la consolidation en masse des libellés d'opérations d'un compte. Elle agit comme un adaptateur pour le port `IBudgetAdminAppProvider`.
@@ -224,7 +224,7 @@ La classe `AdminBudgetResource` est un contrôleur REST d'administration (`/budg
 
 - **Description** : Met à jour en masse les libellés des opérations d'un compte.
 - **Méthode HTTP** : `POST`
-- **Chemin** : `/budgets/v2/admin/{idCompte}/operations/libelles/override`
+- **Chemin** : `/budgets/v2/admin/compte/{idCompte}/operations/libelles/override`
 - **Rôles autorisés** : `USER_OPERATIONS`
 - **Paramètres** :
   - `idCompte` : Identifiant du compte.

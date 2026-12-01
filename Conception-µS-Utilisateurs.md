@@ -20,18 +20,6 @@ La classe `UtilisateursResource` est un contrôleur REST qui gère les opératio
 
 ## Points d'entrée
 
-### `getUtilisateur`
-
-- **Description** : Retourne le profil de l'utilisateur authentifié.
-- **Méthode HTTP** : `GET`
-- **Chemin** : `/utilisateurs/v2`
-- **Rôles autorisés** : `USER_UTILISATEURS`
-- **Réponses** :
-  - `200` : Opération réussie – retourne le profil utilisateur.
-  - `401` : Utilisateur non authentifié.
-  - `403` : Opération non autorisée.
-  - `404` : Session introuvable.
-
 ### `getLastAccessDateUtilisateur`
 
 - **Description** : Fournit la date de dernier accès d'un utilisateur authentifié.
